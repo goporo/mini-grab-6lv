@@ -83,14 +83,6 @@ Rider(id, name)
 * 1 e2e: request → accept → complete (happy path).
 * Pino logger (or Nest default) with correlation ID middleware stub.
 
-### Exit Criteria
-
-* You can **recreate in <1h** and demo end‑to‑end.
-
-### Stretch
-
-* Basic retry on `accept` collision; simple in‑mem mutex.
-
 ---
 
 # Level 2 — Small (feature‑first, real DB, containers)
@@ -380,3 +372,13 @@ libs/
 ### Stretch
 
 * Multi‑region active‑active for read APIs; idempotent exactly‑once style processing via transaction + outbox.
+
+-------
+Check list
+* NestJS monolith (scaffolded app with modules per feature)
+* Correlation-ID middleware across all requests
+* Structured Pino logging with correlation IDs
+* Idempotency on POST /rides (Idempotency-Key header, in-memory store)
+* Basic error handling: 400 for invalid transitions, 404 for not found, 409 for conflicts
+* Happy-path E2E test (request → accept → complete)
+* Basic tracking/metrics counters (log ride_created_total, etc.)

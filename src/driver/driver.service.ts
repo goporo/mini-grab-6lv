@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InMemoryDriverRepository } from './driver.repo';
 import { Driver } from './driver.domain';
 
@@ -23,7 +23,9 @@ export class DriverService {
 
   async setOffline(id: string): Promise<Driver> {
     const driver = await this.repo.findById(id);
-    if (!driver) throw new Error('Driver not found');
+    if (!driver) {
+      throw new NotFoundException(`Driver with id ${id} not found`);
+    }
 
     driver.isOnline = false;
     driver.updatedAt = new Date();

@@ -1,9 +1,14 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { RideService } from './ride.service';
 
 @Controller('rides')
 export class RideController {
   constructor(private rideService: RideService) {}
+
+  @Get()
+  async getAllRides() {
+    return this.rideService.getAllRides();
+  }
 
   @Post()
   async createRide(@Body() body: any) {
@@ -14,8 +19,23 @@ export class RideController {
     return this.rideService.acceptRide(id, body.driverId);
   }
 
+  @Post(':id/start')
+  async startRide(@Param('id') id: string) {
+    return this.rideService.startRide(id);
+  }
+
+  @Post(':id/dropoff')
+  async dropoffRide(@Param('id') id: string) {
+    return this.rideService.dropoffRide(id);
+  }
+
   @Post(':id/complete')
   async completeRide(@Param('id') id: string) {
     return this.rideService.completeRide(id);
+  }
+
+  @Post(':id/cancel')
+  async cancelRide(@Param('id') id: string) {
+    return this.rideService.cancelRide(id);
   }
 }
