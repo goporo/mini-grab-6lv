@@ -16,7 +16,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         password: configService.get<string>('DB_PASSWORD', 'minigrab'),
         database: configService.get<string>('DB_NAME', 'minigrab'),
         autoLoadEntities: true,
-        synchronize: configService.get<boolean>('DB_SYNCHRONIZE', false), // Use env var with default false
+        synchronize: configService.get<boolean>('DB_SYNCHRONIZE', false),
         logging: configService.get<string>('NODE_ENV') !== 'production',
       }),
     }),

@@ -1,15 +1,15 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_INTERCEPTOR } from '@nestjs/core';
-import { DriverModule } from './driver/driver.module';
-import { RideModule } from './ride/ride.module';
-import { HealthModule } from './health/health.module';
+import { DriverModule } from './modules/driver/driver.module';
+import { RideModule } from './modules/ride/ride.module';
+import { HealthModule } from './modules/health/health.module';
 import { PinoLoggerModule } from './common/logging/pino-logger';
 import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
 import { IdempotencyInterceptor } from './common/idempotency/idempotency.interceptor';
 import { IdempotencyModule } from './common/idempotency/idempotency.module';
 import { MetricsModule } from './common/metrics/metrics.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -20,6 +20,7 @@ import { DatabaseModule } from './database/database.module';
     IdempotencyModule,
     MetricsModule,
     DatabaseModule,
+    AuthModule,
   ],
   providers: [
     {
