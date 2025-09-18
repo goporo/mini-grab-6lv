@@ -8,6 +8,8 @@ import { CorrelationIdMiddleware } from './common/middleware/correlation-id.midd
 import { IdempotencyInterceptor } from './common/idempotency/idempotency.interceptor';
 import { IdempotencyModule } from './common/idempotency/idempotency.module';
 import { MetricsModule } from './common/metrics/metrics.module';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
   imports: [
@@ -17,6 +19,7 @@ import { MetricsModule } from './common/metrics/metrics.module';
     HealthModule,
     IdempotencyModule,
     MetricsModule,
+    DatabaseModule,
   ],
   providers: [
     {

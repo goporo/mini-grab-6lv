@@ -32,7 +32,7 @@
 
 # Level 1 — Tiny (weekend MVP)
 
-**Theme:** Prove the core ride loop in one city using in‑memory or SQLite.
+**Theme:** Prove the core ride loop in one city using in‑memory.
 
 ### Level Target (skills)
 
@@ -150,6 +150,7 @@ Ride: + requestedAt, + assignedAt, + completedAt
 ### Level Target (skills)
 
 * Add **payments** safely: intents, capture, refunds.
+* Add document and real docs
 * Implement **outbox pattern** + background worker.
 * Add **structured logs, metrics, traces**; understand p95s and SLOs.
 * Model **pricing** & **coupons**; handle failure modes end‑to‑end.

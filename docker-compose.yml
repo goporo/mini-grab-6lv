@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15
+    restart: no
+    environment:
+      POSTGRES_USER: minigrab
+      POSTGRES_PASSWORD: minigrab
+      POSTGRES_DB: minigrab
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
