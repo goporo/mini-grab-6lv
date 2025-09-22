@@ -89,12 +89,14 @@ Rider(id, name)
 
 **Theme:** Make it reproducible & persistent.
 
-### Level Target (skills)
+🎯 Learning Targets
 
-* Own **Postgres** with migrations + seeds; intro **Redis**.
-* Build **nearest‑driver assignment** (Haversine) with retries.
-* Implement **JWT auth (access + refresh)** and **idempotent** creates.
-* Containerize local stack and run tests in CI.
+Own Postgres + migrations (no more in-memory only).
+Proper JWT auth (access + refresh tokens).
+Add Redis basics.
+Implement nearest-driver assignment with retries.
+Build idempotency key storage in Redis/DB.
+Containerize with Docker Compose and run in CI.
 
 ### Major Features
 

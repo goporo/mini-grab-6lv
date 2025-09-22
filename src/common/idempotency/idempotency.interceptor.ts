@@ -30,6 +30,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
     const existing = this.store.get(key);
     if (existing) {
       res.status(existing.statusCode);
+      res.setHeader('Idempotency-Cached', 'true');
       return of(existing.response);
     }
 

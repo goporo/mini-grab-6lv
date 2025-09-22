@@ -31,6 +31,9 @@ export class User {
   })
   role: UserRole;
 
+  @Column({ type: 'int', default: 0 })
+  tokenVersion: number;
+
   @CreateDateColumn()
   createdAt: Date;
 }

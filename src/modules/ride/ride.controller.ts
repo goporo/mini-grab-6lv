@@ -1,5 +1,13 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  UseInterceptors,
+} from '@nestjs/common';
 import { RideService } from './ride.service';
+import { IdempotencyInterceptor } from 'src/common/idempotency/idempotency.interceptor';
 
 @Controller('rides')
 export class RideController {
@@ -11,9 +19,11 @@ export class RideController {
   }
 
   @Post()
+  @UseInterceptors(IdempotencyInterceptor)
   async createRide(@Body() body: any) {
     return this.rideService.createRide(body.riderId, body.pickup, body.dropoff);
   }
+
   @Post(':id/accept')
   async acceptRide(@Param('id') id: string, @Body() body: any) {
     return this.rideService.acceptRide(id, body.driverId);
