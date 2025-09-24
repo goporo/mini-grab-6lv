@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { DataSource } from 'typeorm';
 
 describe('Ride Happy Path (e2e)', () => {
   let app: INestApplication;
@@ -16,6 +17,16 @@ describe('Ride Happy Path (e2e)', () => {
     app = moduleFixture.createNestApplication();
     await app.init();
 
+    // Clean database tables to ensure idempotent test runs
+    const dataSource = app.get(DataSource);
+    // Disable FK constraints for truncation (Postgres specific commands)
+    await dataSource.query('TRUNCATE TABLE "ride" RESTART IDENTITY CASCADE');
+    await dataSource.query(
+      'TRUNCATE TABLE "driver_location" RESTART IDENTITY CASCADE',
+    );
+    await dataSource.query('TRUNCATE TABLE "driver" RESTART IDENTITY CASCADE');
+    await dataSource.query('TRUNCATE TABLE "user" RESTART IDENTITY CASCADE');
+
     // Register rider
     await request(app.getHttpServer())
       .post('/auth/register')
@@ -26,7 +37,7 @@ describe('Ride Happy Path (e2e)', () => {
       .post('/auth/login')
       .send({ phone: '1111111111', password: 'pass' })
       .expect(201);
-    riderToken = riderLogin.body.accessToken;
+    riderToken = riderLogin.body.access_token;
 
     // Register driver
     await request(app.getHttpServer())
@@ -38,7 +49,7 @@ describe('Ride Happy Path (e2e)', () => {
       .post('/auth/login')
       .send({ phone: '2222222222', password: 'pass' })
       .expect(201);
-    driverToken = driverLogin.body.accessToken;
+    driverToken = driverLogin.body.access_token;
   });
 
   afterAll(async () => {
@@ -48,7 +59,7 @@ describe('Ride Happy Path (e2e)', () => {
   it('should complete ride from request → accept → start → dropoff → complete', async () => {
     // Step 1: Set driver online
     await request(app.getHttpServer())
-      .post('/drivers/online')
+      .post('/me/driver/online')
       .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
 
@@ -95,7 +106,7 @@ describe('Ride Happy Path (e2e)', () => {
 
     // Step 7: Driver goes offline
     await request(app.getHttpServer())
-      .post('/drivers/offline')
+      .post('/me/driver/offline')
       .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
   });

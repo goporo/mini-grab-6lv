@@ -74,7 +74,9 @@ export class RideService {
   }
 
   async acceptRide(rideId: string, driverId: string): Promise<Ride> {
-    const driver = await this.driverRepo.findOneBy({ id: driverId });
+    const driver = await this.driverRepo.findOne({
+      where: { user: { id: driverId } },
+    });
     if (!driver) {
       throw new NotFoundException(`Driver with id ${driverId} not found`);
     }
