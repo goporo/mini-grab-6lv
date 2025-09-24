@@ -5,6 +5,8 @@ import {
   Param,
   Post,
   UseInterceptors,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
 import { RideService } from './ride.service';
 import { IdempotencyInterceptor } from 'src/common/idempotency/idempotency.interceptor';

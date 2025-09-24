@@ -4,6 +4,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/modules/auth/entities/user.entity';
 import { TokensService } from 'src/modules/auth/tokens.service';
@@ -14,8 +15,16 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly tokens: TokensService,
     @InjectRepository(User) private readonly users: Repository<User>,
+    private readonly reflector: Reflector,
   ) {}
+
   async canActivate(ctx: ExecutionContext) {
+    const isPublic = this.reflector.getAllAndOverride<boolean>('isPublic', [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
+    if (isPublic) return true;
+
     const request = ctx.switchToHttp().getRequest();
     const authHeader = request.headers.authorization || '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;

@@ -1,4 +1,5 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { DriverModule } from './modules/driver/driver.module';
 import { RideModule } from './modules/ride/ride.module';
 import { HealthModule } from './modules/health/health.module';
@@ -10,6 +11,8 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { AppConfigModule } from './common/config/config.module';
+import { AuthGuard } from './common/guards/auth.guard';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
   imports: [
@@ -23,6 +26,16 @@ import { AppConfigModule } from './common/config/config.module';
     MetricsModule,
     DatabaseModule,
     AuthModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: AuthGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: AllExceptionsFilter,
+    },
   ],
 })
 export class AppModule implements NestModule {

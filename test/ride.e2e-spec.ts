@@ -5,6 +5,8 @@ import { AppModule } from './../src/app.module';
 
 describe('Ride Happy Path (e2e)', () => {
   let app: INestApplication;
+  let riderToken: string;
+  let driverToken: string;
 
   beforeAll(async () => {
     const moduleFixture = await Test.createTestingModule({
@@ -13,6 +15,30 @@ describe('Ride Happy Path (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     await app.init();
+
+    // Register rider
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ phone: '1111111111', password: 'pass', role: 'RIDER' })
+      .expect(201);
+
+    const riderLogin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ phone: '1111111111', password: 'pass' })
+      .expect(201);
+    riderToken = riderLogin.body.accessToken;
+
+    // Register driver
+    await request(app.getHttpServer())
+      .post('/auth/register')
+      .send({ phone: '2222222222', password: 'pass', role: 'DRIVER' })
+      .expect(201);
+
+    const driverLogin = await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ phone: '2222222222', password: 'pass' })
+      .expect(201);
+    driverToken = driverLogin.body.accessToken;
   });
 
   afterAll(async () => {
@@ -21,17 +47,16 @@ describe('Ride Happy Path (e2e)', () => {
 
   it('should complete ride from request → accept → start → dropoff → complete', async () => {
     // Step 1: Set driver online
-    const driverId = 'driver-123';
     await request(app.getHttpServer())
-      .post(`/drivers/${driverId}/online`)
+      .post('/drivers/online')
+      .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
 
-    // Step 2: Request a ride
-    const riderId = 'rider-456';
+    // Step 2: Request a ride (as rider)
     const rideRes = await request(app.getHttpServer())
       .post('/rides')
+      .set('Authorization', `Bearer ${riderToken}`)
       .send({
-        riderId: riderId,
         pickup: { lat: 1, lng: 1 },
         dropoff: { lat: 2, lng: 2 },
       })
@@ -40,34 +65,38 @@ describe('Ride Happy Path (e2e)', () => {
     const rideId = rideRes.body.id;
     expect(rideRes.body.status).toBe('REQUESTED');
 
-    // Step 3: Driver accepts the ride
+    // Step 3: Driver accepts
     const accepted = await request(app.getHttpServer())
       .post(`/rides/${rideId}/accept`)
-      .send({ driverId: driverId })
+      .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
     expect(accepted.body.status).toBe('ASSIGNED');
 
-    // Step 4: Start the ride
+    // Step 4: Start ride
     const started = await request(app.getHttpServer())
       .post(`/rides/${rideId}/start`)
+      .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
     expect(started.body.status).toBe('PICKUP');
 
-    // Step 5: Drop off the passenger
+    // Step 5: Dropoff
     const droppedOff = await request(app.getHttpServer())
       .post(`/rides/${rideId}/dropoff`)
+      .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
     expect(droppedOff.body.status).toBe('DROPOFF');
 
-    // Step 6: Complete the ride
+    // Step 6: Complete ride
     const completed = await request(app.getHttpServer())
       .post(`/rides/${rideId}/complete`)
+      .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
     expect(completed.body.status).toBe('COMPLETED');
 
-    // Step 7: Set driver offline
+    // Step 7: Driver goes offline
     await request(app.getHttpServer())
-      .post(`/drivers/${driverId}/offline`)
+      .post('/drivers/offline')
+      .set('Authorization', `Bearer ${driverToken}`)
       .expect(201);
   });
 });

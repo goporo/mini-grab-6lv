@@ -1,4 +1,4 @@
-export interface Driver {
+export interface Driver_Old {
   id: string;
   name: string;
   isOnline: boolean;

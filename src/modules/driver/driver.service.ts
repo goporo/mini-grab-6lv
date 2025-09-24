@@ -1,34 +1,70 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { InMemoryDriverRepository } from './driver.repo';
-import { Driver } from './driver.domain';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { DriverLocation } from './entities/driver-location.entity';
+import { Driver } from './entities/driver.entity';
+import { ok } from 'assert';
 
 @Injectable()
 export class DriverService {
-  constructor(private repo: InMemoryDriverRepository) {}
+  constructor(
+    @InjectRepository(Driver) private readonly driverRepo: Repository<Driver>,
+    @InjectRepository(DriverLocation)
+    private readonly driverLocationRepo: Repository<DriverLocation>,
+  ) {}
 
-  async setOnline(id: string): Promise<Driver> {
-    let driver = await this.repo.findById(id);
-    if (!driver) {
-      driver = {
-        id,
-        name: `Driver ${id}`,
-        isOnline: false,
-        updatedAt: new Date(),
-      };
-    }
-    driver.isOnline = true;
-    driver.updatedAt = new Date();
-    return this.repo.save(driver);
+  async getByUser(userId: string) {
+    const driver = await this.driverRepo.findOneBy({ user: { id: userId } });
+    if (!driver) throw new NotFoundException('Driver not found');
+    return driver;
   }
 
-  async setOffline(id: string): Promise<Driver> {
-    const driver = await this.repo.findById(id);
-    if (!driver) {
-      throw new NotFoundException(`Driver with id ${id} not found`);
-    }
+  async getProfile(userId: string) {
+    return this.getByUser(userId);
+  }
 
+  async setOnline(userId: string) {
+    const driver = await this.getByUser(userId);
+    driver.isOnline = true;
+    await this.driverRepo.save(driver);
+    return {
+      id: driver.id,
+      isOnline: driver.isOnline,
+      updatedAt: driver.updatedAt,
+    };
+  }
+
+  async setOffline(userId: string) {
+    const driver = await this.getByUser(userId);
     driver.isOnline = false;
-    driver.updatedAt = new Date();
-    return this.repo.save(driver);
+    await this.driverRepo.save(driver);
+    return {
+      id: driver.id,
+      isOnline: driver.isOnline,
+      updatedAt: driver.updatedAt,
+    };
+  }
+
+  async updateLocation(userId: string, lat: number, lng: number) {
+    const driver = await this.getByUser(userId);
+    const existing = await this.driverLocationRepo.findOneBy({
+      driverId: driver.id,
+    });
+    if (existing) {
+      existing.latitude = lat;
+      existing.longitude = lng;
+      existing.updatedAt = new Date();
+      await this.driverLocationRepo.save(existing);
+      return existing;
+    } else {
+      const newLocation = this.driverLocationRepo.create({
+        driverId: driver.id,
+        latitude: lat,
+        longitude: lng,
+        updatedAt: new Date(),
+      });
+      await this.driverLocationRepo.save(newLocation);
+      return newLocation;
+    }
   }
 }

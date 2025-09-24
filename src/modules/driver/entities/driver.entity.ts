@@ -13,12 +13,15 @@ export class Driver {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @OneToOne(() => User, { eager: true })
+  @OneToOne(() => User, { eager: true, onDelete: 'CASCADE' })
   @JoinColumn()
   user: User;
 
   @Column({ default: false })
   isOnline: boolean;
+
+  @Column({ nullable: true })
+  carModel: string;
 
   @UpdateDateColumn()
   updatedAt: Date;

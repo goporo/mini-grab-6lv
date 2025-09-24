@@ -1,132 +1,103 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
-import { InMemoryRideRepository } from './ride.repo';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { nextStatus, Ride } from './ride.domain';
+import { applyRideAction, RideAction, RideStatus } from './ride.domain';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { MetricsService } from 'src/common/metrics/metrics.service';
+import { Repository } from 'typeorm';
+import { Ride } from './entities/ride.entity';
+import { Driver } from '../driver/entities/driver.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DriverLocation } from '../driver/entities/driver-location.entity';
+import { User } from '../auth/entities/user.entity';
 
 @Injectable()
 export class RideService {
   constructor(
-    private repo: InMemoryRideRepository,
-    private metrics: MetricsService,
+    @InjectRepository(Ride) private readonly rideRepo: Repository<Ride>,
+    @InjectRepository(Driver) private readonly driverRepo: Repository<Driver>,
+    @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectPinoLogger(RideService.name) private logger: PinoLogger,
+    @InjectRepository(DriverLocation)
+    private readonly locations: Repository<DriverLocation>,
+    private readonly metrics: MetricsService,
   ) {}
 
   async createRide(riderId: string, pickup: any, dropoff: any): Promise<Ride> {
+    const rider = await this.userRepo.findOne({ where: { id: riderId } });
+    if (!rider) {
+      throw new NotFoundException(`Rider with id ${riderId} not found`);
+    }
+
+    // for L2, we use flat price
+    // in real world, we will calculate based on distance, time, demand etc
+    // here we just set a fixed price for simplicity
     const ride: Ride = {
       id: randomUUID(),
-      riderId,
+      rider,
+      driver: null,
       pickupLat: pickup.lat,
       pickupLng: pickup.lng,
       dropoffLat: dropoff.lat,
       dropoffLng: dropoff.lng,
-      status: 'REQUESTED',
+      status: RideStatus.REQUESTED,
       price: 5.0,
       createdAt: new Date(),
       updatedAt: new Date(),
+      requestedAt: new Date(),
+      assignedAt: null,
+      completedAt: null,
+      cancelledAt: null,
     };
+
+    await this.rideRepo.save(ride);
+
     this.metrics.increment('ride_created_total');
     this.logger.info({ riderId }, 'Creating new ride');
-    return this.repo.save(ride);
+
+    return ride;
+  }
+
+  private async performAction(
+    rideId: string,
+    action: RideAction,
+    updates?: Partial<Ride>,
+  ): Promise<Ride> {
+    const ride = await this.rideRepo.findOne({ where: { id: rideId } });
+    if (!ride) throw new NotFoundException(`Ride ${rideId} not found`);
+    const { metrics } = applyRideAction(ride, action);
+    Object.assign(ride, updates);
+    ride.updatedAt = new Date();
+    await this.rideRepo.save(ride);
+    this.metrics.increment(metrics);
+    this.logger.info({ rideId }, `Ride ${action}`);
+    return ride;
   }
 
   async acceptRide(rideId: string, driverId: string): Promise<Ride> {
-    const ride = await this.repo.findById(rideId);
-    if (!ride) {
-      throw new NotFoundException(`Ride with id ${rideId} not found`);
+    const driver = await this.driverRepo.findOneBy({ id: driverId });
+    if (!driver) {
+      throw new NotFoundException(`Driver with id ${driverId} not found`);
     }
-    if (ride.status !== 'REQUESTED') {
-      throw new BadRequestException(
-        `Cannot accept ride in ${ride.status} status. Ride must be in REQUESTED status`,
-      );
-    }
-    ride.driverId = driverId;
-    ride.status = nextStatus(ride.status, 'accept');
-    ride.updatedAt = new Date();
-    this.metrics.increment('ride_assigned_total');
-    this.logger.info({ rideId, driverId }, 'Ride accepted by driver');
-
-    return this.repo.save(ride);
+    return this.performAction(rideId, RideAction.accept, { driver });
   }
 
   async startRide(rideId: string): Promise<Ride> {
-    const ride = await this.repo.findById(rideId);
-    if (!ride) {
-      throw new NotFoundException(`Ride with id ${rideId} not found`);
-    }
-    if (ride.status !== 'ASSIGNED') {
-      throw new BadRequestException(
-        `Cannot start ride in ${ride.status} status. Ride must be in ASSIGNED status`,
-      );
-    }
-    ride.status = nextStatus(ride.status, 'start');
-    ride.updatedAt = new Date();
-    this.metrics.increment('ride_started_total');
-    this.logger.info({ rideId }, 'Ride started');
-
-    return this.repo.save(ride);
+    return this.performAction(rideId, RideAction.start);
   }
 
   async dropoffRide(rideId: string): Promise<Ride> {
-    const ride = await this.repo.findById(rideId);
-    if (!ride) {
-      throw new NotFoundException(`Ride with id ${rideId} not found`);
-    }
-    if (ride.status !== 'PICKUP') {
-      throw new BadRequestException(
-        `Cannot dropoff ride in ${ride.status} status. Ride must be in PICKUP status`,
-      );
-    }
-    ride.status = nextStatus(ride.status, 'dropoff');
-    ride.updatedAt = new Date();
-    this.metrics.increment('ride_droppedoff_total');
-    this.logger.info({ rideId }, 'Ride dropped off');
-
-    return this.repo.save(ride);
+    return this.performAction(rideId, RideAction.dropoff);
   }
 
   async completeRide(rideId: string): Promise<Ride> {
-    const ride = await this.repo.findById(rideId);
-    if (!ride) {
-      throw new NotFoundException(`Ride with id ${rideId} not found`);
-    }
-    if (ride.status !== 'DROPOFF') {
-      throw new BadRequestException(
-        `Cannot complete ride in ${ride.status} status. Ride must be in DROPOFF status`,
-      );
-    }
-    ride.status = nextStatus(ride.status, 'complete');
-    ride.updatedAt = new Date();
-    this.metrics.increment('ride_completed_total');
-    this.logger.info({ rideId }, 'Ride completed');
-
-    return this.repo.save(ride);
+    return this.performAction(rideId, RideAction.complete);
   }
 
   async cancelRide(rideId: string): Promise<Ride> {
-    const ride = await this.repo.findById(rideId);
-    if (!ride) {
-      throw new NotFoundException(`Ride with id ${rideId} not found`);
-    }
-    if (ride.status === 'COMPLETED' || ride.status === 'CANCELLED') {
-      throw new BadRequestException(
-        `Cannot cancel ride in ${ride.status} status. Ride must not be in COMPLETED or CANCELLED status`,
-      );
-    }
-    ride.status = 'CANCELLED';
-    ride.updatedAt = new Date();
-    this.metrics.increment('ride_cancelled_total');
-    this.logger.info({ rideId }, 'Ride cancelled');
-
-    return this.repo.save(ride);
+    return this.performAction(rideId, RideAction.cancel);
   }
 
   async getAllRides(): Promise<Ride[]> {
-    return this.repo.findAll();
+    return this.rideRepo.find();
   }
 }

@@ -5,17 +5,19 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from './entities/user.entity';
+import { User, UserRole } from './entities/user.entity';
 import { TokensService } from './tokens.service';
 import { Repository } from 'typeorm';
 import { LoginDto, RegisterDto } from './dtos';
 import * as bcrypt from 'bcryptjs';
 import { JwtPayload } from 'jsonwebtoken';
+import { Driver } from '../driver/entities/driver.entity';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User) private usersRepo: Repository<User>,
+    @InjectRepository(Driver) private driverRepo: Repository<Driver>,
     private readonly tokens: TokensService,
   ) {}
 
@@ -32,6 +34,15 @@ export class AuthService {
       role: dto.role,
     });
     await this.usersRepo.save(user);
+
+    if (dto.role === UserRole.DRIVER) {
+      const driver = this.driverRepo.create({
+        user,
+        isOnline: false,
+      });
+      await this.driverRepo.save(driver);
+    }
+
     return this.tokens.issueTokens(user);
   }
 
