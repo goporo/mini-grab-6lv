@@ -1,4 +1,3 @@
-//db module
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -17,7 +16,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         database: configService.get<string>('DB_NAME', 'minigrab'),
         autoLoadEntities: true,
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE', false),
-        logging: configService.get<string>('NODE_ENV') !== 'production',
+        logging: true,
       }),
     }),
   ],

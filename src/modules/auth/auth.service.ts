@@ -12,6 +12,7 @@ import { LoginDto, RegisterDto } from './dtos';
 import * as bcrypt from 'bcryptjs';
 import { JwtPayload } from 'jsonwebtoken';
 import { Driver } from '../driver/entities/driver.entity';
+import { DriverStatus } from '../driver/driver-status.enum';
 
 @Injectable()
 export class AuthService {
@@ -38,7 +39,7 @@ export class AuthService {
     if (dto.role === UserRole.DRIVER) {
       const driver = this.driverRepo.create({
         user,
-        isOnline: false,
+        status: DriverStatus.OFFLINE,
       });
       await this.driverRepo.save(driver);
     }

@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DriverLocation } from './entities/driver-location.entity';
 import { Driver } from './entities/driver.entity';
-import { ok } from 'assert';
+import { DriverStatus } from './driver-status.enum';
 
 @Injectable()
 export class DriverService {
@@ -25,22 +25,22 @@ export class DriverService {
 
   async setOnline(userId: string) {
     const driver = await this.getByUser(userId);
-    driver.isOnline = true;
+    driver.status = DriverStatus.AVAILABLE;
     await this.driverRepo.save(driver);
     return {
       id: driver.id,
-      isOnline: driver.isOnline,
+      status: driver.status,
       updatedAt: driver.updatedAt,
     };
   }
 
   async setOffline(userId: string) {
     const driver = await this.getByUser(userId);
-    driver.isOnline = false;
+    driver.status = DriverStatus.OFFLINE;
     await this.driverRepo.save(driver);
     return {
       id: driver.id,
-      isOnline: driver.isOnline,
+      status: driver.status,
       updatedAt: driver.updatedAt,
     };
   }

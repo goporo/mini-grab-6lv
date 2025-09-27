@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Ride } from './entities/ride.entity';
 import { Driver } from '../driver/entities/driver.entity';
 import { User } from '../auth/entities/user.entity';
+import { DriverLocationCache } from '../driver/driver-location-cache.service';
 
 @Module({
   imports: [
@@ -14,6 +15,6 @@ import { User } from '../auth/entities/user.entity';
     TypeOrmModule.forFeature([Ride, Driver, User, DriverLocation]),
   ],
   controllers: [RideController],
-  providers: [RideService],
+  providers: [RideService, DriverLocationCache],
 })
 export class RideModule {}

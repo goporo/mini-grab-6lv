@@ -17,11 +17,11 @@ export class Ride {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => User, { eager: true })
+  @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: 'riderId' })
   rider: User;
 
-  @ManyToOne(() => Driver, { eager: true, nullable: true })
+  @ManyToOne(() => Driver, { nullable: true })
   @JoinColumn({ name: 'driverId' })
   driver: Driver | null;
 

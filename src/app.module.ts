@@ -13,6 +13,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppConfigModule } from './common/config/config.module';
 import { AuthGuard } from './common/guards/auth.guard';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { RedisModule } from './common/infra/redis/redis.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
     IdempotencyModule,
     MetricsModule,
     DatabaseModule,
+    RedisModule,
     AuthModule,
   ],
   providers: [

@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { Ride } from './entities/ride.entity';
+import { DriverStatus } from '../driver/driver-status.enum';
 
 export enum RideStatus {
   REQUESTED = 'REQUESTED',
@@ -23,6 +24,7 @@ interface ActionRule {
   to: RideStatus;
   metrics: string;
   timestamp?: keyof Pick<Ride, 'assignedAt' | 'completedAt' | 'cancelledAt'>;
+  driverStatusChange?: DriverStatus;
 }
 
 const RULES: Record<RideAction, ActionRule> = {
@@ -31,35 +33,40 @@ const RULES: Record<RideAction, ActionRule> = {
     to: RideStatus.ASSIGNED,
     metrics: 'ride_assigned_total',
     timestamp: 'assignedAt',
+    driverStatusChange: DriverStatus.BUSY,
   },
   [RideAction.start]: {
     from: [RideStatus.ASSIGNED],
     to: RideStatus.PICKUP,
     metrics: 'ride_started_total',
+    // Driver stays BUSY
   },
   [RideAction.dropoff]: {
     from: [RideStatus.PICKUP],
     to: RideStatus.DROPOFF,
     metrics: 'ride_droppedoff_total',
+    // Driver stays BUSY
   },
   [RideAction.complete]: {
     from: [RideStatus.DROPOFF],
     to: RideStatus.COMPLETED,
     metrics: 'ride_completed_total',
     timestamp: 'completedAt',
+    driverStatusChange: DriverStatus.AVAILABLE,
   },
   [RideAction.cancel]: {
     from: [RideStatus.REQUESTED, RideStatus.ASSIGNED, RideStatus.PICKUP],
     to: RideStatus.CANCELLED,
     metrics: 'ride_cancelled_total',
     timestamp: 'cancelledAt',
+    driverStatusChange: DriverStatus.AVAILABLE,
   },
 };
 
 export function applyRideAction(
   ride: Ride,
   action: RideAction,
-): { metrics: string } {
+): { metrics: string; driverStatusChange?: DriverStatus } {
   const rule = RULES[action];
   if (!rule.from.includes(ride.status as RideStatus)) {
     throw new BadRequestException(
@@ -70,8 +77,10 @@ export function applyRideAction(
   if (rule.timestamp) {
     (ride as any)[rule.timestamp] = new Date();
   }
-  return { metrics: rule.metrics };
+  return {
+    metrics: rule.metrics,
+    driverStatusChange: rule.driverStatusChange,
+  };
 }
 
-// minimal public surface for future extension if needed
 export const RideStateRules = RULES;
