@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    # Define dependent services (Postgres + Redis)
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: minigrab
+          POSTGRES_PASSWORD: minigrab
+          POSTGRES_DB: minigrab
+        ports:
+          - 5432:5432
+        # healthcheck so job waits until DB is ready
+        options: >-
+          --health-cmd "pg_isready -U minigrab -d minigrab"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup environment
+        run: cp .env.test .env
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Run migrations
+        run: npm run migration:run
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm run test -- --ci --runInBand
+
+      - name: Run e2e tests
+        run: npm run test:e2e -- --ci --runInBand

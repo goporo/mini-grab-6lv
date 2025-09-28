@@ -49,10 +49,11 @@ export class IdempotencyInterceptor implements NestInterceptor {
     }
 
     return next.handle().pipe(
-      tap(async (responseBody) => {
+      tap((responseBody) => {
         const statusCode = res.statusCode ?? 200;
 
-        await this.store.set(key, {
+        // Fire and forget - don't wait for the store operation
+        void this.store.set(key, {
           requestHash: requestHash,
           statusCode,
           response: responseBody,

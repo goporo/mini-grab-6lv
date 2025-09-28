@@ -1,7 +1,21 @@
 services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # override only inside docker compose
+      DB_HOST: postgres
+      REDIS_HOST: redis
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+      - redis
   postgres:
     image: postgres:15
-    restart: no
+    restart: unless-stopped
     environment:
       POSTGRES_USER: minigrab
       POSTGRES_PASSWORD: minigrab
@@ -13,7 +27,7 @@ services:
 
   redis:
     image: redis:7
-    restart: no
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:

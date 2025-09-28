@@ -68,7 +68,7 @@ export function applyRideAction(
   action: RideAction,
 ): { metrics: string; driverStatusChange?: DriverStatus } {
   const rule = RULES[action];
-  if (!rule.from.includes(ride.status as RideStatus)) {
+  if (!rule.from.includes(ride.status)) {
     throw new BadRequestException(
       `Cannot ${action} ride in ${ride.status} status`,
     );
