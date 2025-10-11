@@ -155,6 +155,7 @@ Ride: + requestedAt, + assignedAt, + completedAt
 * Add document and real docs
 * Implement **outbox pattern** + background worker.
 * Add **structured logs, metrics, traces**; understand p95s and SLOs.
+* Add Prometheus + Grafana for monitoring and observability
 * Model **pricing** & **coupons**; handle failure modes end‑to‑end.
 
 ### Major Features
@@ -281,6 +282,7 @@ Controllers → **application commands** (no domain logic in controllers).
 ### Level Target (skills)
 
 * Manage a **monorepo** with app/lib boundaries and affected builds.
+* API Gateway (Nginx).
 * Extract background workloads into **workers**.
 * Generate **client SDKs** from OpenAPI; enforce schema compatibility.
 * Prepare for **blue/green** deployments and partial rollouts.

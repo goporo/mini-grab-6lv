@@ -1,13 +1,8 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { applyRideAction, RideAction, RideStatus } from './ride.domain';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
-import { MetricsService } from 'src/common/metrics/metrics.service';
-import { In, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Ride } from './entities/ride.entity';
 import { Driver } from '../driver/entities/driver.entity';
 import { DriverStatus } from '../driver/driver-status.enum';
@@ -25,7 +20,6 @@ export class RideService {
     @InjectPinoLogger(RideService.name) private logger: PinoLogger,
     @InjectRepository(DriverLocation)
     private readonly locations: Repository<DriverLocation>,
-    private readonly metrics: MetricsService,
     private driverLocationCache: DriverLocationCache,
   ) {}
 
@@ -149,7 +143,6 @@ export class RideService {
 
     const finalRide = await this.tryAssignNearest(ride);
 
-    this.metrics.increment('ride_created_total');
     this.logger.info({ riderId }, 'Ride created successfully');
 
     return finalRide;
@@ -190,7 +183,6 @@ export class RideService {
 
     const updatedRide = await this.rideRepo.save(ride);
 
-    this.metrics.increment(metrics);
     this.logger.info({ rideId }, `Ride ${action} completed`);
 
     return updatedRide;

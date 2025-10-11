@@ -10,21 +10,27 @@ export class TokensService {
   signAccess(payload: object) {
     return jwt.sign(payload, this.cfg.jwtAccessSecret, {
       expiresIn: this.cfg.jwtAccessExpiresIn,
+      algorithm: 'HS256', // symmetric signing
     });
   }
 
   signRefresh(payload: object) {
     return jwt.sign(payload, this.cfg.jwtRefreshSecret, {
       expiresIn: this.cfg.jwtRefreshExpiresIn,
+      algorithm: 'HS256',
     });
   }
 
   verifyAccess(token: string) {
-    return jwt.verify(token, this.cfg.jwtAccessSecret);
+    return jwt.verify(token, this.cfg.jwtAccessSecret, {
+      algorithms: ['HS256'],
+    });
   }
 
   verifyRefresh(token: string) {
-    return jwt.verify(token, this.cfg.jwtRefreshSecret);
+    return jwt.verify(token, this.cfg.jwtRefreshSecret, {
+      algorithms: ['HS256'],
+    });
   }
 
   issueTokens(user: User) {

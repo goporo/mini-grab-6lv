@@ -21,6 +21,6 @@ export class AuthController {
   }
 
   @Post('refresh') refresh(@Body('refreshToken') refreshToken: string) {
-    return this.authService.refreshToken(refreshToken);
+    return this.authService.renewToken(refreshToken);
   }
 }

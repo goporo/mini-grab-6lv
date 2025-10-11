@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { RideController } from './ride.controller';
 import { RideService } from './ride.service';
-import { MetricsModule } from 'src/common/metrics/metrics.module';
+import { MetricsModule } from '../metrics/metrics.module';
 import { DriverLocation } from '../driver/entities/driver-location.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Ride } from './entities/ride.entity';

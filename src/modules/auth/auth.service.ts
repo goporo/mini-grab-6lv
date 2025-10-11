@@ -1,6 +1,5 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -72,7 +71,7 @@ export class AuthService {
     return { success: true, message: 'Logged out successfully' };
   }
 
-  async refreshToken(refreshToken: string) {
+  async renewToken(refreshToken: string) {
     const payload = this.tokens.verifyRefresh(refreshToken) as JwtPayload;
     const user = await this.usersRepo.findOneBy({ id: payload.sub });
     if (!user || user.tokenVersion !== payload.v) {
