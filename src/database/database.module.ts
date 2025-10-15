@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         username: configService.get<string>('DB_USERNAME', 'minigrab'),
         password: configService.get<string>('DB_PASSWORD', 'minigrab'),
         database: configService.get<string>('DB_NAME', 'minigrab'),
+        namingStrategy: new SnakeNamingStrategy(),
         autoLoadEntities: true,
         synchronize: configService.get<boolean>('DB_SYNCHRONIZE', false),
         logging:

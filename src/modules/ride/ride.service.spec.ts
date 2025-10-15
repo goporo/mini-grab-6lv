@@ -1,17 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Repository, QueryRunner, EntityManager } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PinoLogger } from 'nestjs-pino';
 import { RideService } from './ride.service';
 import { Ride } from './entities/ride.entity';
 import { Driver } from '../driver/entities/driver.entity';
 import { User } from '../auth/entities/user.entity';
 import { DriverLocation } from '../driver/entities/driver-location.entity';
-import { MetricsService } from 'src/common/metrics/metrics.service';
 import { DriverLocationCache } from '../driver/driver-location-cache.service';
 import { RideStatus } from './ride.domain';
 import { DriverStatus } from '../driver/driver-status.enum';
+import { MetricsService } from '../metrics/metrics.service';
 
 describe('RideService', () => {
   let service: RideService;

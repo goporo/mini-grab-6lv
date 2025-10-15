@@ -1,5 +1,6 @@
 import { DataSource } from 'typeorm';
 import 'dotenv/config';
+import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 
 const AppDataSource = new DataSource({
   type: 'postgres',
@@ -8,6 +9,7 @@ const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME || 'minigrab',
   password: process.env.DB_PASSWORD || 'minigrab',
   database: process.env.DB_NAME || 'minigrab',
+  namingStrategy: new SnakeNamingStrategy(),
   entities: ['src/modules/**/*.entity{.ts,.js}'],
   migrations: ['src/database/migrations/*{.ts,.js}'],
   synchronize: false,
